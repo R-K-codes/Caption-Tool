@@ -8,15 +8,6 @@ function idFromHash() {
   return /^[0-9a-f-]{36}$/.test(h) ? h : null;
 }
 
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-
-const FEATURES = [
-  { tone: 'green', title: 'Word highlight', text: 'Each word lights up in a new color as it is spoken.' },
-  { tone: 'amber', title: 'Font library', text: 'Bold, impact and Urdu-friendly fonts in one dropdown.' },
-  { tone: 'peach', title: 'Drag to place', text: 'Drag the caption anywhere on the video.' },
-  { tone: 'cream', title: 'Timing editor', text: 'Fine-tune the start and end of every line to the second.' }
-];
-
 export default function App() {
   const [projectId, setProjectId] = useState(idFromHash());
   const [project, setProject] = useState(null);
@@ -36,58 +27,36 @@ export default function App() {
   const home = !projectId;
 
   return (
-    <div className="page">
-      <header className="nav">
-        <div className="nav-inner">
-          <a className="brand" href="/" onClick={(e) => { e.preventDefault(); reset(); }}>
-            <span className="logo">Aa</span>
-            <span>Caption Tool</span>
-          </a>
-          {home && (
-            <button className="link" onClick={() => scrollTo('features')}>Features</button>
-          )}
-          <button className="cta sm" onClick={() => (home ? scrollTo('upload') : reset())}>
-            {home ? 'Upload a video' : 'New video'}
-          </button>
+    <div className="container">
+      <header className="app-header">
+        <a className="brand" href="/" onClick={(e) => { e.preventDefault(); reset(); }}>
+          <span className="brand-mark" aria-hidden="true">C</span>
+          <span className="brand-text">
+            <span className="brand-name">Caption Studio</span>
+            <span className="brand-tagline">Upload a video, add captions, export it ready to share.</span>
+          </span>
+        </a>
+        <div className="header-actions">
+          <span className="header-tag">
+            <span className="dot" />
+            Urdu &amp; Hindi videos · Roman captions
+          </span>
+          {!home && <button className="cta sm" onClick={reset}>New video</button>}
         </div>
       </header>
 
-      <main className="container">
-        {home && (
-          <>
-            <section className="hero">
-              <div className="hero-text">
-                <span className="pill">Urdu · Hindi · Roman</span>
-                <h1>
-                  Your voice,<br />
-                  <span className="accent">perfectly captioned</span> instantly.
-                </h1>
-                <button className="cta" onClick={() => scrollTo('upload')}>Start captioning</button>
-              </div>
-              <div id="upload"><UploadPage onCreated={openProject} /></div>
-            </section>
+      {home && <UploadPage onCreated={openProject} />}
 
-            <section id="features" className="section">
-              <h2 className="section-title">Built for fast edits</h2>
-              <div className="features">
-                {FEATURES.map((f) => (
-                  <div className={'feature ' + f.tone} key={f.title}>
-                    <h3>{f.title}</h3>
-                    <p>{f.text}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
+      {projectId && !project && (
+        <StatusPage projectId={projectId} onReady={setProject} onBack={reset} />
+      )}
+      {projectId && project && (
+        <EditorPage key={project.id} project={project} onBack={reset} />
+      )}
 
-        {projectId && !project && (
-          <StatusPage projectId={projectId} onReady={setProject} onBack={reset} />
-        )}
-        {projectId && project && (
-          <EditorPage key={project.id} project={project} onBack={reset} />
-        )}
-      </main>
+      <footer className="app-footer">
+        Made with <span className="heart">&hearts;</span> for creators · Caption Studio
+      </footer>
     </div>
   );
 }
